@@ -1,1 +1,15 @@
-<p>curate works!</p>
+<section class="curate">
+  <h1>Find paintings</h1>
+
+  <form class="search" (ngSubmit)="search()">
+    <input type="search" name="keyword" [(ngModel)]="keyword"
+           placeholder="Try: ocean, Monet, portrait" aria-label="Search paintings">
+    <button type="submit">Search</button>
+  </form>
+
+  <p class="message" *ngIf="message">{{ message }}</p>
+
+  <div class="results">
+    <app-artwork-card *ngFor="let art of results" [artwork]="art"></app-artwork-card>
+  </div>
+</section>

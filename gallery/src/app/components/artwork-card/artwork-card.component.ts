@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { ArtworkData } from '../../models/artwork-data';
 
 @Component({
   selector: 'app-artwork-card',
@@ -6,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './artwork-card.component.css'
 })
 export class ArtworkCardComponent {
-
+  @Input() artwork!: ArtworkData;
 }

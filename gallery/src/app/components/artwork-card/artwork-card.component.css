@@ -1,0 +1,34 @@
+.card {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  background-color: var(--line);
+}
+
+.info {
+  padding: 12px 14px 16px;
+}
+
+.info h3 {
+  margin: 0 0 4px;
+  font-family: var(--title-font);
+  font-size: 20px;
+  line-height: 1.15;
+}
+
+.info p {
+  margin: 0;
+}
+
+.date {
+  color: var(--muted);
+  font-size: 14px;
+}
