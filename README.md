@@ -1,6 +1,6 @@
 # A5
 ## Authors
-Names: [student names here]
+Names: Xinyu Zhang
 
 Emails: [student emails here]
 
