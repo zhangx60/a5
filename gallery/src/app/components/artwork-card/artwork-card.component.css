@@ -32,3 +32,28 @@
   color: var(--muted);
   font-size: 14px;
 }
+
+.info button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.add {
+  border: 1px solid var(--charcoal);
+  background-color: var(--paper);
+  color: var(--charcoal);
+}
+
+.add:hover {
+  background-color: var(--cream);
+}
+
+.remove {
+  border: 1px solid var(--gold);
+  background-color: var(--gold);
+  color: var(--charcoal);
+}

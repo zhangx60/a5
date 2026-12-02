@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ArtworkData } from '../../models/artwork-data';
+import { ExhibitionService } from '../../services/exhibition.service';
 
 @Component({
   selector: 'app-artwork-card',
@@ -8,4 +9,6 @@ import { ArtworkData } from '../../models/artwork-data';
 })
 export class ArtworkCardComponent {
   @Input() artwork!: ArtworkData;
+
+  constructor(public exhibition: ExhibitionService) { }
 }

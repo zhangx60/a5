@@ -5,6 +5,7 @@ export class ArtworkData {
   date: string = '';
   imageId: string = '';
   altText: string = '';
+  imageUrl: string = '';
 
   constructor(item: any) {
     this.id = item.id;
@@ -23,9 +24,6 @@ export class ArtworkData {
     if (item.thumbnail && item.thumbnail.alt_text) {
       this.altText = item.thumbnail.alt_text;
     }
-  }
-
-  getImageUrl(): string {
-    return 'https://www.artic.edu/iiif/2/' + this.imageId + '/full/843,/0/default.jpg';
+    this.imageUrl = 'https://www.artic.edu/iiif/2/' + this.imageId + '/full/843,/0/default.jpg';
   }
 }
