@@ -1,1 +1,20 @@
-<p>exhibitions works!</p>
+<section class="exhibitions">
+  <h1>My exhibition</h1>
+
+  <label class="title-label" for="exhibition-title">Exhibition title</label>
+  <input id="exhibition-title" class="title-input" type="text"
+         [(ngModel)]="exhibition.title" (change)="exhibition.save()">
+
+  <p class="count">{{ exhibition.artworks.length }} works</p>
+
+  <div class="empty" *ngIf="exhibition.artworks.length === 0">
+    <p>Your exhibition is empty.</p>
+    <a routerLink="/curate">Find paintings to add →</a>
+  </div>
+
+  <a class="walk-link" routerLink="/" *ngIf="exhibition.artworks.length > 0">Walk through it →</a>
+
+  <div class="results">
+    <app-artwork-card *ngFor="let art of exhibition.artworks" [artwork]="art"></app-artwork-card>
+  </div>
+</section>
