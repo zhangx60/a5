@@ -11,6 +11,7 @@ import { ArtworkDetailComponent } from './pages/artwork-detail/artwork-detail.co
 import { ExhibitionsComponent } from './pages/exhibitions/exhibitions.component';
 import { HeaderComponent } from './components/header/header.component';
 import { ArtworkCardComponent } from './components/artwork-card/artwork-card.component';
+import { PaintingFrameComponent } from './components/painting-frame/painting-frame.component';
 
 @NgModule({
   declarations: [
@@ -20,7 +21,8 @@ import { ArtworkCardComponent } from './components/artwork-card/artwork-card.com
     ArtworkDetailComponent,
     ExhibitionsComponent,
     HeaderComponent,
-    ArtworkCardComponent
+    ArtworkCardComponent,
+    PaintingFrameComponent
   ],
   imports: [
     BrowserModule,
