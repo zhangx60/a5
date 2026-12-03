@@ -1,1 +1,9 @@
-<p>painting-frame works!</p>
+<div class="painting">
+  <div class="frame">
+    <img [src]="artwork.imageUrl" [alt]="artwork.altText || artwork.title">
+  </div>
+  <div class="plaque">
+    <b>{{ artwork.title }}</b>
+    <span>{{ artwork.artist }}</span>
+  </div>
+</div>
