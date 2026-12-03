@@ -1,1 +1,29 @@
-<p>artwork-detail works!</p>
+<section class="detail" *ngIf="state$ | async as state">
+  <a routerLink="/curate">Browse artworks</a>
+  <p role="status" *ngIf="state.message">{{ state.message }}</p>
+
+  <article class="artwork" *ngIf="state.artwork as artwork">
+    <h1>{{ artwork.title }}</h1>
+    <img *ngIf="artwork.imageId" [src]="artwork.imageUrl" [alt]="artwork.altText || artwork.title">
+
+    <div>
+      <dl>
+        <dt>Artist</dt>
+        <dd>{{ artwork.artist }}</dd>
+        <ng-container *ngIf="artwork.date">
+          <dt>Date</dt>
+          <dd>{{ artwork.date }}</dd>
+        </ng-container>
+        <ng-container *ngIf="artwork.medium">
+          <dt>Medium</dt>
+          <dd>{{ artwork.medium }}</dd>
+        </ng-container>
+      </dl>
+      <ng-container *ngIf="artwork.altText">
+        <h2>Image description</h2>
+        <p>{{ artwork.altText }}</p>
+      </ng-container>
+      <a [href]="'https://www.artic.edu/artworks/' + artwork.id">View at the Art Institute of Chicago</a>
+    </div>
+  </article>
+</section>

@@ -3,6 +3,7 @@ export class ArtworkData {
   title: string = 'Untitled';
   artist: string = 'Unknown artist';
   date: string = '';
+  medium: string = '';
   imageId: string = '';
   altText: string = '';
   imageUrl: string = '';
@@ -17,6 +18,9 @@ export class ArtworkData {
     }
     if (item.date_display) {
       this.date = item.date_display;
+    }
+    if (item.medium_display) {
+      this.medium = item.medium_display;
     }
     if (item.image_id) {
       this.imageId = item.image_id;

@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { map } from 'rxjs';
 import { ArtworkData } from '../models/artwork-data';
 
 @Injectable({
@@ -10,6 +11,12 @@ export class ArticService {
   fields: string = 'id,title,artist_title,date_display,image_id,thumbnail';
 
   constructor(private http: HttpClient) { }
+
+  getArtwork(id: number) {
+    return this.http.get<{ data: object }>(this.baseUrl + '/artworks/' + id, {
+      params: { fields: this.fields + ',medium_display' }
+    }).pipe(map(response => new ArtworkData(response.data)));
+  }
 
   async searchArtworks(keyword: string): Promise<ArtworkData[]> {
     const url = this.baseUrl + '/artworks/search'
