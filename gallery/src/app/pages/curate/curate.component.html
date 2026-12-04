@@ -1,13 +1,42 @@
 <section class="curate">
   <h1>Find paintings</h1>
 
-  <form class="search" (ngSubmit)="search()">
-    <input type="search" name="keyword" [(ngModel)]="keyword"
-           placeholder="Try: ocean, Monet, portrait" aria-label="Search paintings">
-    <button type="submit">Search</button>
+  <form class="search" (ngSubmit)="search()" ngNativeValidate>
+    <div class="keyword-field">
+      <label for="keyword">Keyword</label>
+      <input id="keyword" type="search" name="keyword" [(ngModel)]="keyword"
+             placeholder="Try: ocean, Monet, portrait">
+    </div>
+
+    <fieldset class="filters">
+      <legend>Filters</legend>
+      <div class="filter-fields">
+        <label>
+          Theme
+          <input type="text" name="theme" [(ngModel)]="filters.theme" placeholder="Landscape">
+        </label>
+        <label>
+          Style
+          <input type="text" name="style" [(ngModel)]="filters.style" placeholder="Impressionism">
+        </label>
+        <label>
+          Artist
+          <input type="text" name="artist" [(ngModel)]="filters.artist" placeholder="Claude Monet">
+        </label>
+        <label>
+          From year
+          <input type="number" name="fromYear" step="1" [(ngModel)]="filters.fromYear">
+        </label>
+        <label>
+          To year
+          <input type="number" name="toYear" step="1" [(ngModel)]="filters.toYear">
+        </label>
+      </div>
+    </fieldset>
+    <button type="submit" [disabled]="searching">Search</button>
   </form>
 
-  <p class="message" *ngIf="message">{{ message }}</p>
+  <p class="message" role="status">{{ message }}</p>
 
   <div class="results">
     <app-artwork-card *ngFor="let art of results" [artwork]="art"></app-artwork-card>
