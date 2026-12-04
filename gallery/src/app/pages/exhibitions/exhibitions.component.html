@@ -15,6 +15,15 @@
   <a class="walk-link" routerLink="/" *ngIf="exhibition.artworks.length > 0">Walk through it →</a>
 
   <div class="results">
-    <app-artwork-card *ngFor="let art of exhibition.artworks" [artwork]="art"></app-artwork-card>
+    <div class="exhibition-work" *ngFor="let art of exhibition.artworks; index as index; first as first; last as last">
+      <app-artwork-card [artwork]="art"></app-artwork-card>
+      <div class="order-controls" *ngIf="exhibition.artworks.length > 1">
+        <span>Position {{ index + 1 }}</span>
+        <button type="button" [disabled]="first" [attr.aria-label]="'Move ' + art.title + ' earlier'"
+                (click)="exhibition.move(art.id, -1)">Move earlier</button>
+        <button type="button" [disabled]="last" [attr.aria-label]="'Move ' + art.title + ' later'"
+                (click)="exhibition.move(art.id, 1)">Move later</button>
+      </div>
+    </div>
   </div>
 </section>

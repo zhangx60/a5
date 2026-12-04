@@ -46,6 +46,19 @@ export class ExhibitionService {
     }
   }
 
+  move(id: number, direction: -1 | 1) {
+    const index = this.artworks.findIndex(artwork => artwork.id === id);
+    const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= this.artworks.length) {
+      return;
+    }
+
+    const reordered = [...this.artworks];
+    [reordered[index], reordered[destination]] = [reordered[destination], reordered[index]];
+    this.artworks = reordered;
+    this.save();
+  }
+
   remove(id: number) {
     const kept: ArtworkData[] = [];
     for (let i = 0; i < this.artworks.length; i++) {
