@@ -17,6 +17,12 @@
   <div class="results">
     <div class="exhibition-work" *ngFor="let art of exhibition.artworks; index as index; first as first; last as last">
       <app-artwork-card [artwork]="art"></app-artwork-card>
+      <label class="curator-note">
+        Curator’s note
+        <textarea rows="3" [attr.aria-label]="'Curator’s note for ' + art.title"
+                  [ngModel]="art.curatorNote ?? ''"
+                  (ngModelChange)="exhibition.setCuratorNote(art.id, $event)"></textarea>
+      </label>
       <div class="order-controls" *ngIf="exhibition.artworks.length > 1">
         <span>Position {{ index + 1 }}</span>
         <button type="button" [disabled]="first" [attr.aria-label]="'Move ' + art.title + ' earlier'"

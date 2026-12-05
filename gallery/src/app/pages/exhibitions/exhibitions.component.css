@@ -53,6 +53,30 @@
   gap: 20px;
 }
 
+.curator-note {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.curator-note textarea {
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--charcoal);
+  font: inherit;
+  resize: vertical;
+}
+
+.curator-note textarea:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .order-controls {
   display: flex;
   flex-wrap: wrap;

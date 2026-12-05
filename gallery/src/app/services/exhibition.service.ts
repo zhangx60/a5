@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 import { ArtworkData } from '../models/artwork-data';
 
+export interface ExhibitionArtwork extends ArtworkData {
+  curatorNote?: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ExhibitionService {
   storageKey: string = 'gallery-walk-exhibition';
   title: string = 'My Exhibition';
-  artworks: ArtworkData[] = [];
+  artworks: ExhibitionArtwork[] = [];
 
   constructor() {
     this.load();
@@ -41,7 +45,15 @@ export class ExhibitionService {
 
   add(artwork: ArtworkData) {
     if (!this.has(artwork.id)) {
-      this.artworks.push(artwork);
+      this.artworks.push({ ...artwork });
+      this.save();
+    }
+  }
+
+  setCuratorNote(id: number, note: string) {
+    const artwork = this.artworks.find(item => item.id === id);
+    if (artwork && (artwork.curatorNote ?? '') !== note) {
+      artwork.curatorNote = note;
       this.save();
     }
   }
@@ -60,7 +72,7 @@ export class ExhibitionService {
   }
 
   remove(id: number) {
-    const kept: ArtworkData[] = [];
+    const kept: ExhibitionArtwork[] = [];
     for (let i = 0; i < this.artworks.length; i++) {
       if (this.artworks[i].id !== id) {
         kept.push(this.artworks[i]);
