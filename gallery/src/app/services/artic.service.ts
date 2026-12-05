@@ -27,53 +27,53 @@ export class ArticService {
   }
 
   async searchArtworks(keyword: string, filters?: ArtworkFilters): Promise<ArtworkData[]> {
-    const clauses: object[] = [
-      { term: { is_public_domain: true } },
-      { match_phrase: { artwork_type_title: 'Painting' } },
-      { exists: { field: 'image_id' } }
-    ];
+    const params: Record<string, string> = { fields: this.fields, limit: '12' };
+    if (keyword.trim()) {
+      params['q'] = keyword.trim();
+    }
+
+    let filterIndex = 0;
+    const addFilter = (fields: Record<string, string>) => {
+      const prefix = 'query[bool][filter][' + filterIndex++ + ']';
+      for (const [key, value] of Object.entries(fields)) {
+        params[prefix + key] = value;
+      }
+    };
+
+    addFilter({ '[term][is_public_domain]': 'true' });
+    addFilter({ '[match_phrase][artwork_type_title]': 'Painting' });
+    addFilter({ '[exists][field]': 'image_id' });
 
     const theme = filters?.theme.trim();
     if (theme) {
-      clauses.push({
-        bool: {
-          should: [
-            { match_phrase: { subject_titles: theme } },
-            { match_phrase: { theme_titles: theme } }
-          ],
-          minimum_should_match: 1
-        }
+      addFilter({
+        '[bool][should][0][match_phrase][subject_titles]': theme,
+        '[bool][should][1][match_phrase][theme_titles]': theme,
+        '[bool][minimum_should_match]': '1'
       });
     }
 
     const style = filters?.style.trim();
     if (style) {
-      clauses.push({ match_phrase: { style_title: style } });
+      addFilter({ '[match_phrase][style_title]': style });
     }
 
     const artist = filters?.artist.trim();
     if (artist) {
-      clauses.push({ match_phrase: { artist_title: artist } });
+      addFilter({ '[match_phrase][artist_title]': artist });
     }
 
     // Include works whose recorded date span overlaps the selected years.
     if (filters?.fromYear != null) {
-      clauses.push({ range: { date_end: { gte: filters.fromYear } } });
+      addFilter({ '[range][date_end][gte]': String(filters.fromYear) });
     }
     if (filters?.toYear != null) {
-      clauses.push({ range: { date_start: { lte: filters.toYear } } });
+      addFilter({ '[range][date_start][lte]': String(filters.toYear) });
     }
-
-    const query = {
-      q: keyword.trim() || undefined,
-      fields: this.fields,
-      limit: 12,
-      query: { bool: { filter: clauses } }
-    };
 
     const response = await firstValueFrom(this.http.get<{ data: { image_id?: string }[] }>(
       this.baseUrl + '/artworks/search',
-      { params: { params: JSON.stringify(query) } }
+      { params }
     ));
 
     return response.data
