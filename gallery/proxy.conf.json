@@ -1,0 +1,9 @@
+{
+  "/api/artic/**": {
+    "target": "https://api.artic.edu",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api/artic": "/api/v1"
+    }
+  }
+}
