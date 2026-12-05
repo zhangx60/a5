@@ -53,6 +53,12 @@
   gap: 20px;
 }
 
+.list-link {
+  margin-inline-start: 16px;
+  color: var(--charcoal);
+  font-weight: 600;
+}
+
 .curator-note {
   display: grid;
   gap: 4px;

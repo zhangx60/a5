@@ -13,6 +13,7 @@
   </div>
 
   <a class="walk-link" routerLink="/" *ngIf="exhibition.artworks.length > 0">Walk through it →</a>
+  <a class="list-link" routerLink="/exhibitions/list" *ngIf="exhibition.artworks.length > 0">List view</a>
 
   <div class="results">
     <div class="exhibition-work" *ngFor="let art of exhibition.artworks; index as index; first as first; last as last">

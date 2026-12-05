@@ -1,0 +1,21 @@
+<section class="exhibition-list" aria-labelledby="list-title">
+  <a routerLink="/exhibitions">Back to My Exhibition</a>
+  <h1 id="list-title">{{ exhibition.title || 'My exhibition' }}</h1>
+
+  <ol *ngIf="exhibition.artworks.length; else empty">
+    <li *ngFor="let art of exhibition.artworks">
+      <h2><a [routerLink]="['/artwork', art.id]">{{ art.title }}</a></h2>
+      <p>{{ art.artist }}<ng-container *ngIf="art.date"> · {{ art.date }}</ng-container></p>
+      <p *ngIf="art.altText">{{ art.altText }}</p>
+      <div *ngIf="art.curatorNote?.trim()">
+        <h3>Curator’s note</h3>
+        <p class="note">{{ art.curatorNote }}</p>
+      </div>
+    </li>
+  </ol>
+
+  <ng-template #empty>
+    <p>Your exhibition is empty.</p>
+    <a routerLink="/curate">Find paintings to add</a>
+  </ng-template>
+</section>
