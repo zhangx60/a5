@@ -1,1 +1,36 @@
-<p>gallery-walk works!</p>
+<section class="empty" *ngIf="exhibition.artworks.length === 0">
+  <h1>Your gallery is empty</h1>
+  <p>Add some paintings to your exhibition, then come back to walk through it.</p>
+  <a routerLink="/curate">Find paintings →</a>
+</section>
+
+<div class="stage" *ngIf="exhibition.artworks.length > 0">
+  <div class="world" [style.transform]="worldTransform()">
+
+    <!-- walls, floor and ceiling, one slice at a time -->
+    <ng-container *ngFor="let z of segments">
+      <div class="p wall" [style.transform]="place(-HALF_WIDTH, 0, z, 90, 0)"></div>
+      <div class="p wall" [style.transform]="place(HALF_WIDTH, 0, z, -90, 0)"></div>
+      <div class="p floor" [style.transform]="place(0, HALF_HEIGHT, z, 0, 90)"></div>
+      <div class="p ceiling" [style.transform]="place(0, -HALF_HEIGHT, z, 0, -90)"></div>
+    </ng-container>
+
+    <!-- far wall with the exhibition title -->
+    <div class="p end-wall" [style.transform]="place(0, 0, -hallLength, 0, 0)">
+      <b>{{ exhibition.title }}</b>
+      <span>{{ exhibition.artworks.length }} works</span>
+    </div>
+
+    <!-- the paintings, alternating left and right -->
+    <div class="p" *ngFor="let art of exhibition.artworks; let i = index"
+         [style.transform]="paintingTransform(i)"
+         [style.visibility]="paintingVisibility(i)">
+      <app-painting-frame [artwork]="art"></app-painting-frame>
+    </div>
+  </div>
+
+  <div class="hint">
+    <kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> walk ·
+    <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> look around
+  </div>
+</div>
