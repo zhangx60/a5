@@ -17,6 +17,13 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   @ViewChild('focusDialog', { static: true }) focusDialog!: ElementRef<HTMLDialogElement>;
   focusedIndex: number | null = null;
+  readonly voiceGuideAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+  private narration?: SpeechSynthesisUtterance;
+  voiceGuideMessage = '';
+
+  get isNarrating(): boolean {
+    return this.narration !== undefined;
+  }
   private returnZ = 0;
   private returnYaw = 0;
   private returnFocus: HTMLElement | null = null;
@@ -56,6 +63,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     cancelAnimationFrame(this.frameId);
+    this.stopVoiceGuide();
   }
 
   // runs about 60 times per second
@@ -114,6 +122,8 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.stopVoiceGuide();
+
     if (this.focusedIndex === null) {
       this.returnZ = this.targetZ;
       this.returnYaw = this.targetYaw;
@@ -128,11 +138,52 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   }
 
   closeArtwork() {
+    this.stopVoiceGuide();
     this.focusedIndex = null;
     this.targetZ = this.returnZ;
     this.targetYaw = this.returnYaw;
     this.focusDialog.nativeElement.close();
     this.returnFocus?.focus();
+  }
+
+  toggleVoiceGuide() {
+    if (this.isNarrating) {
+      this.stopVoiceGuide();
+      return;
+    }
+
+    const art = this.focusedArtwork;
+    if (!this.voiceGuideAvailable || !art) {
+      return;
+    }
+
+    this.voiceGuideMessage = '';
+    const text = [art.title, art.artist, art.date, art.altText]
+      .map(part => part.trim())
+      .filter(Boolean)
+      .join('\n');
+    const narration = new SpeechSynthesisUtterance(text);
+    narration.onend = () => {
+      if (this.narration === narration) {
+        this.narration = undefined;
+      }
+    };
+    narration.onerror = () => {
+      if (this.narration === narration) {
+        this.narration = undefined;
+        this.voiceGuideMessage = 'The voice guide could not play. Please try again.';
+      }
+    };
+    this.narration = narration;
+    window.speechSynthesis.speak(narration);
+  }
+
+  private stopVoiceGuide() {
+    this.voiceGuideMessage = '';
+    if (this.narration) {
+      this.narration = undefined;
+      window.speechSynthesis.cancel();
+    }
   }
 
   @HostListener('window:blur')

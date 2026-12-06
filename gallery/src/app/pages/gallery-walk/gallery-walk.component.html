@@ -46,6 +46,10 @@
     <p>{{ art.artist }}<ng-container *ngIf="art.date"> · {{ art.date }}</ng-container></p>
     <p *ngIf="art.medium">{{ art.medium }}</p>
     <p *ngIf="art.altText">{{ art.altText }}</p>
+    <button *ngIf="voiceGuideAvailable" type="button" (click)="toggleVoiceGuide()">
+      {{ isNarrating ? 'Stop listening' : 'Listen to artwork' }}
+    </button>
+    <p *ngIf="voiceGuideMessage" role="status">{{ voiceGuideMessage }}</p>
     <ng-container *ngIf="art.curatorNote?.trim()">
       <h3>Curator’s note</h3>
       <p class="curator-note">{{ art.curatorNote }}</p>
