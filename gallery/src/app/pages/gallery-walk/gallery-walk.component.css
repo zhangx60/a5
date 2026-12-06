@@ -118,3 +118,76 @@ kbd {
   color: var(--cream);
   text-decoration: none;
 }
+
+.painting-button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hint a {
+  color: var(--cream);
+  margin-inline-start: 8px;
+}
+
+.focus-card {
+  box-sizing: border-box;
+  inset: 16px 16px 16px auto;
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto 0 auto auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--charcoal);
+  overflow-wrap: anywhere;
+}
+
+.focus-card::backdrop {
+  background: rgb(14 13 16 / 25%);
+}
+
+.focus-card a {
+  color: inherit;
+}
+
+.focus-card button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: inherit;
+  background: var(--paper);
+  font: inherit;
+}
+
+.focus-card button:disabled {
+  opacity: 0.55;
+}
+
+.focus-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.curator-note {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .focus-card {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 55dvh;
+    margin: 0;
+    border-radius: 12px 12px 0 0;
+  }
+}

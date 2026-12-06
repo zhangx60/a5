@@ -26,11 +26,36 @@
          [style.transform]="paintingTransform(i)"
          [style.visibility]="paintingVisibility(i)">
       <app-painting-frame [artwork]="art"></app-painting-frame>
+      <button type="button" class="painting-button" (click)="focusArtwork(i)"
+              [attr.aria-label]="'Look closer at ' + art.title"></button>
     </div>
   </div>
 
   <div class="hint">
     <kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> walk ·
-    <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> look around
+    <kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> look around · <kbd>Enter</kbd> look closer
+    <a routerLink="/exhibitions/list">List view</a>
   </div>
 </div>
+
+<dialog #focusDialog class="focus-card" aria-labelledby="focus-title"
+        (cancel)="$event.preventDefault(); closeArtwork()">
+  <button type="button" autofocus (click)="closeArtwork()">Back to walking</button>
+  <h2 id="focus-title" aria-live="polite">{{ focusedArtwork?.title || 'Artwork' }}</h2>
+  <ng-container *ngIf="focusedArtwork as art">
+    <p>{{ art.artist }}<ng-container *ngIf="art.date"> · {{ art.date }}</ng-container></p>
+    <p *ngIf="art.medium">{{ art.medium }}</p>
+    <p *ngIf="art.altText">{{ art.altText }}</p>
+    <ng-container *ngIf="art.curatorNote?.trim()">
+      <h3>Curator’s note</h3>
+      <p class="curator-note">{{ art.curatorNote }}</p>
+    </ng-container>
+    <nav class="focus-navigation" aria-label="Artwork navigation">
+      <button type="button" [disabled]="focusedIndex === 0"
+              (click)="focusArtwork((focusedIndex ?? 0) - 1)">Previous artwork</button>
+      <button type="button" [disabled]="focusedIndex === exhibition.artworks.length - 1"
+              (click)="focusArtwork((focusedIndex ?? 0) + 1)">Next artwork</button>
+      <a [routerLink]="['/artwork', art.id]">Artwork details</a>
+    </nav>
+  </ng-container>
+</dialog>

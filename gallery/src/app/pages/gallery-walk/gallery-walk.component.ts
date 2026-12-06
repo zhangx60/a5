@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { ExhibitionService } from '../../services/exhibition.service';
 
 @Component({
@@ -14,6 +14,17 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   START: number = 520;
   GAP: number = 260;
   PERSPECTIVE: number = 700;
+
+  @ViewChild('focusDialog', { static: true }) focusDialog!: ElementRef<HTMLDialogElement>;
+  focusedIndex: number | null = null;
+  private returnZ = 0;
+  private returnYaw = 0;
+  private returnFocus: HTMLElement | null = null;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  get focusedArtwork() {
+    return this.focusedIndex === null ? undefined : this.exhibition.artworks[this.focusedIndex];
+  }
 
   segments: number[] = [];
   hallLength: number = 0;
@@ -76,11 +87,8 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
 
     // stay inside the hallway
-    if (this.targetYaw > 55) {
-      this.targetYaw = 55;
-    }
-    if (this.targetYaw < -55) {
-      this.targetYaw = -55;
+    if (this.focusedIndex === null) {
+      this.targetYaw = Math.max(-55, Math.min(55, this.targetYaw));
     }
     let maxZ = this.hallLength - 700;
     if (maxZ < 0) {
@@ -94,23 +102,68 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
 
     // glide toward the target instead of jumping
-    let smooth = dt * 0.008;
-    if (smooth > 1) {
-      smooth = 1;
-    }
+    const smooth = this.reducedMotion.matches ? 1 : Math.min(1, dt * 0.008);
     this.camZ += (this.targetZ - this.camZ) * smooth;
     this.yaw += (this.targetYaw - this.yaw) * smooth;
 
     this.frameId = requestAnimationFrame((t) => this.tick(t));
   }
 
-  @HostListener('window:keydown', ['$event'])
-  onKeyDown(event: KeyboardEvent) {
-    const target = event.target as HTMLElement;
-    if (target.tagName === 'INPUT') {
+  focusArtwork(index: number) {
+    if (!this.exhibition.artworks[index]) {
       return;
     }
+
+    if (this.focusedIndex === null) {
+      this.returnZ = this.targetZ;
+      this.returnYaw = this.targetYaw;
+      this.returnFocus = document.activeElement as HTMLElement | null;
+      this.clearMovement();
+      this.focusDialog.nativeElement.showModal();
+    }
+
+    this.focusedIndex = index;
+    this.targetZ = this.paintingDepth(index);
+    this.targetYaw = this.isLeft(index) ? -90 : 90;
+  }
+
+  closeArtwork() {
+    this.focusedIndex = null;
+    this.targetZ = this.returnZ;
+    this.targetYaw = this.returnYaw;
+    this.focusDialog.nativeElement.close();
+    this.returnFocus?.focus();
+  }
+
+  @HostListener('window:blur')
+  clearMovement() {
+    this.keys = { forward: false, back: false, left: false, right: false };
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
     const key = event.key.toLowerCase();
+    if (this.focusedIndex !== null) {
+      if (key === 'arrowleft' || key === 'arrowright') {
+        const direction = key === 'arrowleft' ? -1 : 1;
+        this.focusArtwork(this.focusedIndex + direction);
+        event.preventDefault();
+      }
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (event.altKey || event.ctrlKey || event.metaKey ||
+        target?.closest('input, textarea, select, [contenteditable]')) {
+      return;
+    }
+
+    if (key === 'enter' && !event.repeat && !target?.closest('button, a') &&
+        this.exhibition.artworks.length) {
+      const nearest = Math.round((this.camZ - this.START) / this.GAP);
+      this.focusArtwork(Math.max(0, Math.min(nearest, this.exhibition.artworks.length - 1)));
+      event.preventDefault();
+    }
     if (key === 'w' || key === 'arrowup') {
       this.keys.forward = true;
       event.preventDefault();
