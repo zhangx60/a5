@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { ExhibitionService } from '../../services/exhibition.service';
 
+type Movement = 'forward' | 'back' | 'left' | 'right';
+
 @Component({
   selector: 'app-gallery-walk',
   templateUrl: './gallery-walk.component.html',
@@ -43,6 +45,13 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   targetYaw: number = 0;
 
   keys = { forward: false, back: false, left: false, right: false };
+  private readonly heldPointers = new Map<number, Movement>();
+  readonly movementControls: { direction: Movement; label: string; symbol: string }[] = [
+    { direction: 'left', label: 'Look left', symbol: '←' },
+    { direction: 'forward', label: 'Walk forward', symbol: '↑' },
+    { direction: 'back', label: 'Walk backward', symbol: '↓' },
+    { direction: 'right', label: 'Look right', symbol: '→' }
+  ];
   frameId: number = 0;
   lastTime: number = 0;
 
@@ -74,22 +83,18 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
     this.lastTime = time;
 
-    if (this.keys.forward) {
-      this.targetZ += 0.55 * dt;
-    }
-    if (this.keys.back) {
-      this.targetZ -= 0.55 * dt;
-    }
-    if (this.keys.left) {
-      this.targetYaw -= 0.09 * dt;
-    }
-    if (this.keys.right) {
-      this.targetYaw += 0.09 * dt;
-    }
+    const active = new Set(this.heldPointers.values());
+    const forward = this.keys.forward || active.has('forward');
+    const back = this.keys.back || active.has('back');
+    const left = this.keys.left || active.has('left');
+    const right = this.keys.right || active.has('right');
 
-    // walking without turning: slowly face forward again
-    const walking = this.keys.forward || this.keys.back;
-    const turning = this.keys.left || this.keys.right;
+    this.targetZ += (Number(forward) - Number(back)) * 0.55 * dt;
+    this.targetYaw += (Number(right) - Number(left)) * 0.09 * dt;
+
+    // Walking without turning slowly brings the camera back to center.
+    const walking = forward || back;
+    const turning = left || right;
     if (walking && !turning) {
       this.targetYaw = this.targetYaw * 0.95;
     }
@@ -186,8 +191,50 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
   }
 
+  startMovement(event: PointerEvent, direction: Movement) {
+    if (event.button !== 0) {
+      return;
+    }
+
+    const button = event.currentTarget as HTMLButtonElement;
+    button.setPointerCapture(event.pointerId);
+    this.heldPointers.set(event.pointerId, direction);
+    this.stepMovement(direction);
+  }
+
+  endMovement(event: PointerEvent) {
+    this.heldPointers.delete(event.pointerId);
+  }
+
+  activateMovement(event: MouseEvent, direction: Movement) {
+    if (event.detail === 0) {
+      this.stepMovement(direction);
+    }
+  }
+
+  private stepMovement(direction: Movement) {
+    switch (direction) {
+      case 'forward': this.targetZ += 36; break;
+      case 'back': this.targetZ -= 36; break;
+      case 'left': this.targetYaw -= 8; break;
+      case 'right': this.targetYaw += 8; break;
+    }
+  }
+
+  onWheel(event: WheelEvent) {
+    if (this.focusedIndex !== null || event.ctrlKey || event.metaKey || !event.deltaY) {
+      return;
+    }
+
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    const distance = Math.max(-180, Math.min(180, event.deltaY * unit));
+    this.targetZ += distance;
+    event.preventDefault();
+  }
+
   @HostListener('window:blur')
   clearMovement() {
+    this.heldPointers.clear();
     this.keys = { forward: false, back: false, left: false, right: false };
   }
 

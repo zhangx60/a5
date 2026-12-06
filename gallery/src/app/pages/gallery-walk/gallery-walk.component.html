@@ -4,7 +4,7 @@
   <a routerLink="/curate">Find paintings →</a>
 </section>
 
-<div class="stage" *ngIf="exhibition.artworks.length > 0">
+<div class="stage" *ngIf="exhibition.artworks.length > 0" (wheel)="onWheel($event)">
   <div class="world" [style.transform]="worldTransform()">
 
     <!-- walls, floor and ceiling, one slice at a time -->
@@ -29,6 +29,18 @@
       <button type="button" class="painting-button" (click)="focusArtwork(i)"
               [attr.aria-label]="'Look closer at ' + art.title"></button>
     </div>
+  </div>
+
+  <div class="movement-controls" role="group" aria-label="Gallery movement">
+    <button *ngFor="let control of movementControls" type="button"
+            [attr.aria-label]="control.label" [title]="control.label"
+            (pointerdown)="startMovement($event, control.direction)"
+            (pointerup)="endMovement($event)"
+            (pointercancel)="endMovement($event)"
+            (lostpointercapture)="endMovement($event)"
+            (click)="activateMovement($event, control.direction)">
+      {{ control.symbol }}
+    </button>
   </div>
 
   <div class="hint">
