@@ -77,14 +77,6 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
-            },
-            "local-api": {
-              "fileReplacements": [
-                {
-                  "replace": "src/app/services/artic-api-url.ts",
-                  "with": "src/app/services/artic-api-url.local.ts"
-                }
-              ]
             }
           },
           "defaultConfiguration": "production"
@@ -96,8 +88,7 @@
               "buildTarget": "gallery:build:production"
             },
             "development": {
-              "buildTarget": "gallery:build:development,local-api",
-              "proxyConfig": "proxy.conf.json"
+              "buildTarget": "gallery:build:development"
             }
           },
           "defaultConfiguration": "development"

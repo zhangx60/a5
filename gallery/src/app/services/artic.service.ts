@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom, map } from 'rxjs';
 import { ArtworkData } from '../models/artwork-data';
-import { ARTIC_API_URL } from './artic-api-url';
 
 export interface ArtworkFilters {
   theme: string;
@@ -16,7 +15,7 @@ export interface ArtworkFilters {
   providedIn: 'root'
 })
 export class ArticService {
-  baseUrl: string = ARTIC_API_URL;
+  baseUrl: string = 'https://api.artic.edu/api/v1';
   fields: string = 'id,title,artist_title,date_display,image_id,thumbnail';
 
   constructor(private http: HttpClient) { }
