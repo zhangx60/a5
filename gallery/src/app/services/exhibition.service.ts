@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ArtworkData } from '../models/artwork-data';
+import { ArtworkData } from '../models/artwork-data';
+import { SAMPLE_ARTWORKS } from '../models/sample-artworks';
 
 export interface ExhibitionArtwork extends ArtworkData {
   curatorNote?: string;
@@ -71,6 +73,18 @@ export class ExhibitionService {
     this.save();
   }
 
+  // fill the exhibition with three built-in paintings 
+  loadSample() {
+    const artworks: ExhibitionArtwork[] = [];
+    for (let i = 0; i < SAMPLE_ARTWORKS.length; i++) {
+      const artwork: ExhibitionArtwork = new ArtworkData(SAMPLE_ARTWORKS[i]);
+      artwork.curatorNote = SAMPLE_ARTWORKS[i].curatorNote;
+      artworks.push(artwork);
+    }
+    this.title = 'Sample: Light and Leisure';
+    this.artworks = artworks;
+    this.save();
+  }
   remove(id: number) {
     const kept: ExhibitionArtwork[] = [];
     for (let i = 0; i < this.artworks.length; i++) {

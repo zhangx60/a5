@@ -94,6 +94,8 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   constructor(public exhibition: ExhibitionService) { }
 
   ngOnInit() {
+    this.buildHallway();
+    this.lastTime
     const count = this.exhibition.artworks.length;
     const needed = this.START + count * this.GAP + 500;
     const segmentCount = Math.ceil(needed / this.SEGMENT);
@@ -104,6 +106,24 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
     this.lastTime = performance.now();
     this.frameId = requestAnimationFrame((time) => this.tick(time));
+  }
+  
+  // make the hallway long enough for every painting in the exhibition
+  buildHallway() {
+    const count = this.exhibition.artworks.length;
+    const needed = this.START + count * this.GAP + 500;
+    const segmentCount = Math.ceil(needed / this.SEGMENT);
+    this.segments = [];
+    for (let k = -1; k < segmentCount; k++) {
+      this.segments.push(-(k + 0.5) * this.SEGMENT);
+    }
+    this.hallLength = segmentCount * this.SEGMENT;
+  }
+
+  // "Try sample exhibition" button on the empty gallery
+  trySample() {
+    this.exhibition.loadSample();
+    this.buildHallway();
   }
 
   ngOnDestroy() {
