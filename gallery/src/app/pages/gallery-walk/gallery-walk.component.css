@@ -195,7 +195,10 @@ kbd {
 .movement-controls {
   position: absolute;
   inset: 16px 16px auto auto;
+  max-width: calc(100% - 32px);
   display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 6px;
 }
 

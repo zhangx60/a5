@@ -1,7 +1,14 @@
 import { Component, OnInit, OnDestroy, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { ExhibitionService } from '../../services/exhibition.service';
 
-type Movement = 'forward' | 'back' | 'left' | 'right';
+type Movement = 'forward' | 'back' | 'strafeLeft' | 'strafeRight' | 'left' | 'right';
+
+const KEY_MOVEMENT: Partial<Record<string, Movement>> = {
+  w: 'forward', arrowup: 'forward',
+  s: 'back', arrowdown: 'back',
+  a: 'strafeLeft', d: 'strafeRight',
+  arrowleft: 'left', arrowright: 'right'
+};
 
 @Component({
   selector: 'app-gallery-walk',
@@ -26,6 +33,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   get isNarrating(): boolean {
     return this.narration !== undefined;
   }
+  private returnX = 0;
   private returnZ = 0;
   private returnYaw = 0;
   private returnFocus: HTMLElement | null = null;
@@ -39,18 +47,22 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   hallLength: number = 0;
 
   // where the visitor is (camZ) and where they look (yaw, in degrees)
+  camX = 0;
   camZ: number = 0;
   yaw: number = 0;
+  targetX = 0;
   targetZ: number = 0;
   targetYaw: number = 0;
 
-  keys = { forward: false, back: false, left: false, right: false };
+  private readonly heldKeys = new Map<string, Movement>();
   private readonly heldPointers = new Map<number, Movement>();
   readonly movementControls: { direction: Movement; label: string; symbol: string }[] = [
     { direction: 'left', label: 'Look left', symbol: '←' },
     { direction: 'forward', label: 'Walk forward', symbol: '↑' },
     { direction: 'back', label: 'Walk backward', symbol: '↓' },
-    { direction: 'right', label: 'Look right', symbol: '→' }
+    { direction: 'right', label: 'Look right', symbol: '→' },
+    { direction: 'strafeLeft', label: 'Step left', symbol: '⇤' },
+    { direction: 'strafeRight', label: 'Step right', symbol: '⇥' }
   ];
   frameId: number = 0;
   lastTime: number = 0;
@@ -83,29 +95,18 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
     this.lastTime = time;
 
-    const active = new Set(this.heldPointers.values());
-    const forward = this.keys.forward || active.has('forward');
-    const back = this.keys.back || active.has('back');
-    const left = this.keys.left || active.has('left');
-    const right = this.keys.right || active.has('right');
+    const active = new Set([...this.heldKeys.values(), ...this.heldPointers.values()]);
+    const forward = Number(active.has('forward')) - Number(active.has('back'));
+    const sideways = Number(active.has('strafeRight')) - Number(active.has('strafeLeft'));
+    const turn = Number(active.has('right')) - Number(active.has('left'));
+    const speed = 0.55 * dt / Math.max(1, Math.hypot(forward, sideways));
 
-    this.targetZ += (Number(forward) - Number(back)) * 0.55 * dt;
-    this.targetYaw += (Number(right) - Number(left)) * 0.09 * dt;
-
-    // Keep forward and backward movement on the hallway's axis.
-    let maxZ = this.hallLength - 700;
-    if (maxZ < 0) {
-      maxZ = 0;
-    }
-    if (this.targetZ < 0) {
-      this.targetZ = 0;
-    }
-    if (this.targetZ > maxZ) {
-      this.targetZ = maxZ;
-    }
+    this.moveInView(forward * speed, sideways * speed);
+    this.targetYaw += turn * 0.09 * dt;
 
     // glide toward the target instead of jumping
     const smooth = this.reducedMotion.matches ? 1 : Math.min(1, dt * 0.008);
+    this.camX += (this.targetX - this.camX) * smooth;
     this.camZ += (this.targetZ - this.camZ) * smooth;
     this.yaw += (this.targetYaw - this.yaw) * smooth;
 
@@ -120,6 +121,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     this.stopVoiceGuide();
 
     if (this.focusedIndex === null) {
+      this.returnX = this.targetX;
       this.returnZ = this.targetZ;
       this.returnYaw = this.targetYaw;
       this.returnFocus = document.activeElement as HTMLElement | null;
@@ -128,6 +130,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
 
     this.focusedIndex = index;
+    this.targetX = 0;
     this.targetZ = this.paintingDepth(index);
     this.turnTo(this.isLeft(index) ? -90 : 90);
   }
@@ -135,6 +138,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   closeArtwork() {
     this.stopVoiceGuide();
     this.focusedIndex = null;
+    this.targetX = this.returnX;
     this.targetZ = this.returnZ;
     this.turnTo(this.returnYaw);
     this.focusDialog.nativeElement.close();
@@ -204,11 +208,26 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   private stepMovement(direction: Movement) {
     switch (direction) {
-      case 'forward': this.targetZ += 36; break;
-      case 'back': this.targetZ -= 36; break;
+      case 'forward': this.moveInView(36, 0); break;
+      case 'back': this.moveInView(-36, 0); break;
+      case 'strafeLeft': this.moveInView(0, -36); break;
+      case 'strafeRight': this.moveInView(0, 36); break;
       case 'left': this.targetYaw -= 8; break;
       case 'right': this.targetYaw += 8; break;
     }
+  }
+
+  private moveInView(forward: number, sideways: number) {
+    const radians = this.yaw * Math.PI / 180;
+    const sin = Math.sin(radians);
+    const cos = Math.cos(radians);
+    const maxX = this.HALF_WIDTH - 100;
+    const maxZ = Math.max(0, this.hallLength - 700);
+
+    const x = this.targetX + forward * sin + sideways * cos;
+    const z = this.targetZ + forward * cos - sideways * sin;
+    this.targetX = Math.max(-maxX, Math.min(maxX, x));
+    this.targetZ = Math.max(0, Math.min(maxZ, z));
   }
 
   onWheel(event: WheelEvent) {
@@ -218,14 +237,14 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
     const distance = Math.max(-180, Math.min(180, event.deltaY * unit));
-    this.targetZ += distance;
+    this.moveInView(distance, 0);
     event.preventDefault();
   }
 
   @HostListener('window:blur')
   clearMovement() {
     this.heldPointers.clear();
-    this.keys = { forward: false, back: false, left: false, right: false };
+    this.heldKeys.clear();
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -252,44 +271,21 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
       this.focusArtwork(Math.max(0, Math.min(nearest, this.exhibition.artworks.length - 1)));
       event.preventDefault();
     }
-    if (key === 'w' || key === 'arrowup') {
-      this.keys.forward = true;
-      event.preventDefault();
-    }
-    if (key === 's' || key === 'arrowdown') {
-      this.keys.back = true;
-      event.preventDefault();
-    }
-    if (key === 'a' || key === 'arrowleft') {
-      this.keys.left = true;
-      event.preventDefault();
-    }
-    if (key === 'd' || key === 'arrowright') {
-      this.keys.right = true;
+    const movement = KEY_MOVEMENT[key];
+    if (movement) {
+      this.heldKeys.set(key, movement);
       event.preventDefault();
     }
   }
 
   @HostListener('window:keyup', ['$event'])
   onKeyUp(event: KeyboardEvent) {
-    const key = event.key.toLowerCase();
-    if (key === 'w' || key === 'arrowup') {
-      this.keys.forward = false;
-    }
-    if (key === 's' || key === 'arrowdown') {
-      this.keys.back = false;
-    }
-    if (key === 'a' || key === 'arrowleft') {
-      this.keys.left = false;
-    }
-    if (key === 'd' || key === 'arrowright') {
-      this.keys.right = false;
-    }
+    this.heldKeys.delete(event.key.toLowerCase());
   }
 
   // the whole hallway moves and turns around the visitor
   worldTransform(): string {
-    return 'translateZ(' + this.PERSPECTIVE + 'px) rotateY(' + this.yaw + 'deg) translateZ(' + this.camZ + 'px)';
+    return 'translateZ(' + this.PERSPECTIVE + 'px) rotateY(' + this.yaw + 'deg) translate3d(' + -this.camX + 'px,0,' + this.camZ + 'px)';
   }
 
   // put one flat piece (wall, floor, painting...) somewhere in 3D
@@ -321,7 +317,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   // Cull paintings behind the current view, including when facing the entrance.
   paintingVisibility(i: number): string {
-    const x = (this.HALF_WIDTH - 3) * (this.isLeft(i) ? -1 : 1);
+    const x = (this.HALF_WIDTH - 3) * (this.isLeft(i) ? -1 : 1) - this.camX;
     const z = this.camZ - this.paintingDepth(i);
     const rad = this.yaw * Math.PI / 180;
     const viewDepth = x * Math.sin(rad) - z * Math.cos(rad);
