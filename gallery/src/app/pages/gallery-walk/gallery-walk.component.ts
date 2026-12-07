@@ -157,7 +157,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
 
     this.voiceGuideMessage = '';
-    const text = [art.title, art.artist, art.date, art.altText]
+        const text = [art.title, art.artist, art.date, art.altText, art.curatorNote || '']
       .map(part => part.trim())
       .filter(Boolean)
       .join('\n');

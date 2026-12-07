@@ -1,28 +1,59 @@
-/* You can add global styles to this file, and also import other style files */
 :root {
-  --charcoal: #1c1b1f;
-  --cream: #f4efe6;
-  --paper: #ffffff;
-  --wall: #ebe5da;
-  --gold: #d9b26f;
-  --muted: #6f675d;
-  --line: #ddd5c7;
+  --crimson: #8b1e2b;
+  --crimson-dark: #5c1520;
+  --crimson-deep: #6e1722;
+  --gold: #c9a24a;
+  --gold-light: #e2c57a;
+  --gold-dark: #9c7a2c;
+  --ivory: #fbf6ea;
+  --parchment: #f4ecdb;
+  --paper: #fffdf8;
+  --ink: #3a0d14;
+  --muted: #7a5a4a;
+  --line: #e6d6b4;
+  --walnut: #4a2f1d;
+  --walnut-dark: #3c2616;
+
+  /* older names still used by some components, now pointing at the new palette */
+  --charcoal: var(--ink);
+  --cream: var(--ivory);
+  --wall: var(--parchment);
+
   --title-font: 'Cormorant Garamond', Georgia, serif;
   --body-font: 'Inter', Arial, sans-serif;
 }
 
 body {
   margin: 0;
-  background-color: var(--wall);
-  color: var(--charcoal);
+  background-color: var(--parchment);
+  color: var(--ink);
   font-family: var(--body-font);
   font-size: 16px;
   line-height: 1.5;
 }
 
+/* let the page fill the window, so the gallery can use all the space under the header */
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+main > :not(router-outlet) {
+  flex: 1 0 auto;
+}
+
 h1, h2 {
   font-family: var(--title-font);
   font-weight: 600;
+  color: var(--crimson-dark);
 }
 
 h1 {
@@ -31,6 +62,11 @@ h1 {
 }
 
 a:focus-visible, button:focus-visible, input:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--crimson);
   outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--gold-light);
+  color: var(--ink);
 }

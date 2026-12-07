@@ -5,14 +5,16 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 24px;
-  background-color: var(--charcoal);
+  background-color: var(--crimson-dark);
+  border-bottom: 3px solid var(--gold);
 }
 
 .logo {
   font-family: var(--title-font);
   font-size: 28px;
   font-weight: 600;
-  color: var(--cream);
+  letter-spacing: 0.02em;
+  color: var(--gold-light);
   text-decoration: none;
 }
 
@@ -24,15 +26,34 @@ nav {
 nav a {
   padding: 8px 14px;
   border-radius: 999px;
-  color: var(--cream);
+  color: var(--ivory);
   text-decoration: none;
 }
 
 nav a:hover {
-  background-color: #2f2c33;
+  background-color: rgba(251, 246, 234, 0.12);
 }
 
 nav a.active {
   background-color: var(--gold);
-  color: var(--charcoal);
+  color: var(--ink);
+}
+
+/* gold focus ring shows up better than red on the dark red header */
+.site-header a:focus-visible {
+  outline-color: var(--gold-light);
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 10px 16px;
+  }
+
+  .logo {
+    font-size: 24px;
+  }
+
+  nav a {
+    padding: 6px 10px;
+  }
 }
