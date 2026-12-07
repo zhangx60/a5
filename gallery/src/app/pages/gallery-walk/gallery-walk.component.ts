@@ -61,7 +61,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     const count = this.exhibition.artworks.length;
     const needed = this.START + count * this.GAP + 500;
     const segmentCount = Math.ceil(needed / this.SEGMENT);
-    for (let k = 0; k < segmentCount; k++) {
+    for (let k = -1; k < segmentCount; k++) {
       this.segments.push(-(k + 0.5) * this.SEGMENT);
     }
     this.hallLength = segmentCount * this.SEGMENT;
@@ -92,17 +92,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     this.targetZ += (Number(forward) - Number(back)) * 0.55 * dt;
     this.targetYaw += (Number(right) - Number(left)) * 0.09 * dt;
 
-    // Walking without turning slowly brings the camera back to center.
-    const walking = forward || back;
-    const turning = left || right;
-    if (walking && !turning) {
-      this.targetYaw = this.targetYaw * 0.95;
-    }
-
-    // stay inside the hallway
-    if (this.focusedIndex === null) {
-      this.targetYaw = Math.max(-55, Math.min(55, this.targetYaw));
-    }
+    // Keep forward and backward movement on the hallway's axis.
     let maxZ = this.hallLength - 700;
     if (maxZ < 0) {
       maxZ = 0;
@@ -139,14 +129,14 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
     this.focusedIndex = index;
     this.targetZ = this.paintingDepth(index);
-    this.targetYaw = this.isLeft(index) ? -90 : 90;
+    this.turnTo(this.isLeft(index) ? -90 : 90);
   }
 
   closeArtwork() {
     this.stopVoiceGuide();
     this.focusedIndex = null;
     this.targetZ = this.returnZ;
-    this.targetYaw = this.returnYaw;
+    this.turnTo(this.returnYaw);
     this.focusDialog.nativeElement.close();
     this.returnFocus?.focus();
   }
@@ -324,18 +314,17 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
   }
 
-  // hide a painting once the visitor has walked past it
+  private turnTo(heading: number) {
+    // Select the equivalent angle closest to the current camera heading.
+    this.targetYaw = heading + 360 * Math.round((this.yaw - heading) / 360);
+  }
+
+  // Cull paintings behind the current view, including when facing the entrance.
   paintingVisibility(i: number): string {
-    let x = this.HALF_WIDTH;
-    if (this.isLeft(i)) {
-      x = -this.HALF_WIDTH;
-    }
-    const z = -this.paintingDepth(i);
+    const x = (this.HALF_WIDTH - 3) * (this.isLeft(i) ? -1 : 1);
+    const z = this.camZ - this.paintingDepth(i);
     const rad = this.yaw * Math.PI / 180;
-    const distanceAhead = -x * Math.sin(rad) + (z + this.camZ) * Math.cos(rad);
-    if (distanceAhead > -60) {
-      return 'hidden';
-    }
-    return 'visible';
+    const viewDepth = x * Math.sin(rad) - z * Math.cos(rad);
+    return viewDepth > 60 ? 'visible' : 'hidden';
   }
 }
