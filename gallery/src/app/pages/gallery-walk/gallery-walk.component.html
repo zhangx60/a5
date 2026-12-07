@@ -1,3 +1,11 @@
+<form class="exhibition-heading" (ngSubmit)="saveExhibitionTitle(titleInput)" ngNativeValidate>
+  <label for="walk-exhibition-title">Exhibition title</label>
+  <input #titleInput id="walk-exhibition-title" type="text" [value]="exhibition.title" required
+         (input)="titleInput.setCustomValidity(''); titleSaved = false">
+  <button type="submit">Save title</button>
+  <span role="status">{{ titleSaved ? 'Title saved.' : '' }}</span>
+</form>
+
 <section class="empty" *ngIf="exhibition.artworks.length === 0">
   <h1>Your gallery is empty</h1>
   <p>Add some paintings to your exhibition, then come back to walk through it.</p>
@@ -19,7 +27,7 @@
 
     <!-- far wall with the exhibition title -->
     <div class="p end-wall" [style.transform]="place(0, 0, -hallLength, 0, 0)">
-      <b>{{ exhibition.title }}</b>
+      <b>{{ exhibition.title || 'My Exhibition' }}</b>
       <span>{{ exhibition.artworks.length }} works</span>
     </div>
 

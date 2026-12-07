@@ -29,6 +29,21 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   readonly voiceGuideAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   private narration?: SpeechSynthesisUtterance;
   voiceGuideMessage = '';
+  titleSaved = false;
+
+  saveExhibitionTitle(input: HTMLInputElement) {
+    const title = input.value.trim();
+    if (!title) {
+      input.setCustomValidity('Enter an exhibition title.');
+      input.reportValidity();
+      return;
+    }
+
+    this.exhibition.title = title;
+    this.exhibition.save();
+    input.value = title;
+    this.titleSaved = true;
+  }
 
   get isNarrating(): boolean {
     return this.narration !== undefined;

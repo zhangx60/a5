@@ -94,6 +94,41 @@
 .end-wall b {
   font-size: 52px;
   font-weight: 600;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.exhibition-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--cream);
+}
+
+.exhibition-heading input,
+.exhibition-heading button {
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.exhibition-heading input {
+  flex: 1 1 160px;
+  max-width: 360px;
+}
+
+.exhibition-heading button {
+  background: var(--charcoal);
+  color: var(--cream);
+  cursor: pointer;
 }
 
 .end-wall span {
