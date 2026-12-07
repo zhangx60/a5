@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ArtworkData } from '../models/artwork-data';
-import { ArtworkData } from '../models/artwork-data';
 import { SAMPLE_ARTWORKS } from '../models/sample-artworks';
 
 export interface ExhibitionArtwork extends ArtworkData {

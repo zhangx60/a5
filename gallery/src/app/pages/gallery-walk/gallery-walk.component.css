@@ -318,3 +318,30 @@ kbd {
     display: none;
   }
 }
+
+/* buttons under "Your gallery is empty" */
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.empty-actions a {
+  margin-top: 0;
+}
+
+.sample-button {
+  padding: 10px 18px;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  background-color: var(--paper);
+  color: var(--crimson-dark);
+  font: 600 16px var(--body-font);
+  cursor: pointer;
+}
+
+.sample-button:hover {
+  background-color: #f3e6c4;
+}

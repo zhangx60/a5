@@ -8,8 +8,12 @@
 
 <section class="empty" *ngIf="exhibition.artworks.length === 0">
   <h1>Your gallery is empty</h1>
-  <p>Add some paintings to your exhibition, then come back to walk through it.</p>
-  <a routerLink="/curate">Find paintings →</a>
+  <p>Add some paintings to your exhibition, then come back to walk through it.
+     Or try a sample exhibition of three famous paintings first.</p>
+  <div class="empty-actions">
+    <a routerLink="/curate">Find paintings →</a>
+    <button type="button" class="sample-button" (click)="trySample()">Try sample exhibition</button>
+  </div>
 </section>
 
 <div class="stage" *ngIf="exhibition.artworks.length > 0" (wheel)="onWheel($event)">
