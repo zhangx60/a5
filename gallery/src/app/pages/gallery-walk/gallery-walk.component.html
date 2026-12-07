@@ -41,22 +41,31 @@
     </div>
   </div>
 
-  <div class="movement-controls" role="group" aria-label="Gallery movement">
-    <button *ngFor="let control of movementControls" type="button"
-            [attr.aria-label]="control.label" [title]="control.label"
-            (pointerdown)="startMovement($event, control.direction)"
-            (pointerup)="endMovement($event)"
-            (pointercancel)="endMovement($event)"
-            (lostpointercapture)="endMovement($event)"
-            (click)="activateMovement($event, control.direction)">
-      {{ control.symbol }}
-    </button>
-  </div>
+  <div class="gallery-controls">
+    <div class="movement-controls" id="gallery-touch-controls" role="group"
+         aria-label="Gallery movement" [hidden]="!showTouchControls">
+      <button *ngFor="let control of movementControls" type="button"
+              [attr.aria-label]="control.label" [title]="control.label"
+              (pointerdown)="startMovement($event, control.direction)"
+              (pointerup)="endMovement($event)"
+              (pointercancel)="endMovement($event)"
+              (lostpointercapture)="endMovement($event)"
+              (click)="activateMovement($event, control.direction)">
+        {{ control.symbol }}
+      </button>
+    </div>
 
-  <div class="hint">
-    <kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> walk ·
-    <kbd>A</kbd><kbd>D</kbd> step sideways · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>Enter</kbd> look closer
-    <a routerLink="/exhibitions/list">List view</a>
+    <div class="hint">
+      <span class="keyboard-hint">
+        <kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> walk ·
+        <kbd>A</kbd><kbd>D</kbd> step sideways · <kbd>←</kbd><kbd>→</kbd> turn · <kbd>Enter</kbd> look closer
+      </span>
+      <a routerLink="/exhibitions/list">List view</a>
+      <button type="button" class="controls-toggle" aria-controls="gallery-touch-controls"
+              [attr.aria-expanded]="showTouchControls" (click)="toggleTouchControls()">
+        {{ showTouchControls ? 'Hide touch controls' : 'Show touch controls' }}
+      </button>
+    </div>
   </div>
 </div>
 

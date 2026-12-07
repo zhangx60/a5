@@ -136,10 +136,22 @@
   font-style: italic;
 }
 
-.hint {
+.gallery-controls {
   position: absolute;
-  left: 16px;
-  bottom: 16px;
+  inset: auto 12px max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  pointer-events: auto;
   padding: 8px 12px;
   border-radius: 8px;
   background-color: rgba(42, 8, 13, 0.85);
@@ -194,7 +206,6 @@ kbd {
 
 .hint a {
   color: var(--gold-light);
-  margin-inline-start: 8px;
 }
 
 .focus-card {
@@ -260,16 +271,19 @@ kbd {
 }
 
 .movement-controls {
-  position: absolute;
-  inset: 16px 16px auto auto;
-  max-width: calc(100% - 32px);
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+  pointer-events: auto;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.movement-controls button {
+.movement-controls[hidden] {
+  display: none;
+}
+
+.movement-controls button,
+.controls-toggle {
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--gold);
@@ -280,6 +294,11 @@ kbd {
   touch-action: none;
   user-select: none;
   cursor: pointer;
+}
+
+.controls-toggle {
+  padding-inline: 10px;
+  font: inherit;
 }
 
 .movement-controls button:active {
@@ -295,7 +314,7 @@ kbd {
 
 /* phones use the arrow buttons, so the keyboard hint is not needed */
 @media (max-width: 640px) {
-  .hint {
+  .keyboard-hint {
     display: none;
   }
 }

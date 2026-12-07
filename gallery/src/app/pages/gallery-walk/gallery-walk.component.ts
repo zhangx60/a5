@@ -70,6 +70,15 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   targetYaw: number = 0;
 
   private readonly heldKeys = new Map<string, Movement>();
+  private readonly touchControlsKey = 'gallery-walk-touch-controls';
+  showTouchControls = localStorage.getItem(this.touchControlsKey) !== 'hidden';
+
+  toggleTouchControls() {
+    this.showTouchControls = !this.showTouchControls;
+    this.heldPointers.clear();
+    localStorage.setItem(this.touchControlsKey, this.showTouchControls ? 'shown' : 'hidden');
+  }
+
   private readonly heldPointers = new Map<number, Movement>();
   readonly movementControls: { direction: Movement; label: string; symbol: string }[] = [
     { direction: 'left', label: 'Look left', symbol: '←' },
