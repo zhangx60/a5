@@ -1,9 +1,9 @@
 <form class="exhibition-heading" (ngSubmit)="saveExhibitionTitle(titleInput)" ngNativeValidate>
   <label for="walk-exhibition-title">Exhibition title</label>
   <input #titleInput id="walk-exhibition-title" type="text" [value]="exhibition.title" required
-         (input)="titleInput.setCustomValidity(''); titleSaved = false">
+         (input)="titleInput.setCustomValidity(''); titleMessage = ''">
   <button type="submit">Save title</button>
-  <span role="status">{{ titleSaved ? 'Title saved.' : '' }}</span>
+  <span role="status">{{ titleMessage }}</span>
 </form>
 
 <section class="empty" *ngIf="exhibition.artworks.length === 0">

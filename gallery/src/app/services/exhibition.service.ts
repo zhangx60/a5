@@ -45,16 +45,19 @@ export class ExhibitionService {
     }
   }
 
-  save() {
+  // returns true if the exhibition was really saved in the browser
+  save(): boolean {
     const data = {
       title: this.title,
       artworks: this.artworks
     };
     try {
       localStorage.setItem(this.storageKey, JSON.stringify(data));
+      return true;
     } catch (error) {
       // storage is full or blocked: keep working, the exhibition just won't survive a refresh
       console.warn('Could not save the exhibition.', error);
+      return false;
     }
   }
 

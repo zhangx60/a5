@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ArtworkData } from '../../models/artwork-data';
+import { ArticService } from '../../services/artic.service';
 import { getSampleArtwork } from '../../models/sample-artworks';
 
 interface ArtworkDetailState {

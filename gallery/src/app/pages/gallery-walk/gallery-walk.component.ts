@@ -29,7 +29,7 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
   readonly voiceGuideAvailable = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   private narration?: SpeechSynthesisUtterance;
   voiceGuideMessage = '';
-  titleSaved = false;
+  titleMessage = '';
 
   saveExhibitionTitle(input: HTMLInputElement) {
     const title = input.value.trim();
@@ -40,9 +40,13 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
     }
 
     this.exhibition.title = title;
-    this.exhibition.save();
+    const saved = this.exhibition.save();
     input.value = title;
-    this.titleSaved = true;
+    if (saved) {
+      this.titleMessage = 'Title saved.';
+    } else {
+      this.titleMessage = 'Title changed, but your browser is blocking storage, so it will be lost after a refresh.';
+    }
   }
 
   get isNarrating(): boolean {
