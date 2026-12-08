@@ -22,6 +22,8 @@ npx ng serve
 in your terminal then open http://localhost:4200 webpage.
 On the first visit the gallery is empty. Click **Try sample exhibition** to walk through three built-in paintings right away, or go to **Curate** to search the museum's collection and add your own.
 
+** Noticed** If searching shows "Could not reach the museum", the museum's Cloudflare protection may be blocking your network or browser. Try to use **Try sample exhibition** button because it is still works without the museum's API.
+
 3. How long, in hours, did it take you to complete this assignment?
 Xinyu Zhang: 1+3+3+6+5+1+4 = 23
 
