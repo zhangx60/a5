@@ -26,7 +26,7 @@ On the first visit the gallery is empty. Click **Try sample exhibition** to walk
 
 3. How long, in hours, did it take you to complete this assignment?
 Xinyu Zhang: 1+3+3+6+5+1+4 = 23
-
+Yilin Shen: 4+2+1+3+5+2 = 17
 
 4. What online resources did you consult when completing this assignment? List specific URLs, and cite example queries given to any AI tools.
 https://api.artic.edu/docs/
@@ -40,7 +40,12 @@ https://fonts.google.com
 
 AI usage: 
 "Searching shows 'Could not reach the museum' and the request returns 403. Why?"
-"Give me a some color palettes; I like the Louvre's red rooms with gold."
+"Give me some color palettes; I like the Louvre's red rooms with gold."
+"How can I combine multiple search filters in a single request to the Art Institute of Chicago API?"
+"How can I create a 3D gallery room using CSS without Three.js?"
+"How can I use the Web Speech API to read artwork descriptions?"
+"How can I make the lighting in the room look more natural?"
+
 
 5. What classmates or other individuals did you consult as part of this assignment? What did you discuss?
 This project is complete by Xinyu and Yilin only.
