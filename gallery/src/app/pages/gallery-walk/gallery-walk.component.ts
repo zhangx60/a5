@@ -71,14 +71,26 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   private readonly heldKeys = new Map<string, Movement>();
   private readonly touchControlsKey = 'gallery-walk-touch-controls';
-  showTouchControls = localStorage.getItem(this.touchControlsKey) !== 'hidden';
+  showTouchControls = this.loadTouchControlsSetting();
+
+  // the browser can block storage, so fall back to showing the controls
+  loadTouchControlsSetting(): boolean {
+    try {
+      return localStorage.getItem(this.touchControlsKey) !== 'hidden';
+    } catch {
+      return true;
+    }
+  }
 
   toggleTouchControls() {
     this.showTouchControls = !this.showTouchControls;
     this.heldPointers.clear();
-    localStorage.setItem(this.touchControlsKey, this.showTouchControls ? 'shown' : 'hidden');
+    try {
+      localStorage.setItem(this.touchControlsKey, this.showTouchControls ? 'shown' : 'hidden');
+    } catch {
+      // storage blocked: the choice just won't be remembered
+    }
   }
-
   private readonly heldPointers = new Map<number, Movement>();
   readonly movementControls: { direction: Movement; label: string; symbol: string }[] = [
     { direction: 'left', label: 'Look left', symbol: '←' },

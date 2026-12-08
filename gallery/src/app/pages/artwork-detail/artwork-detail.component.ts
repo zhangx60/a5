@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ArtworkData } from '../../models/artwork-data';
-import { ArticService } from '../../services/artic.service';
+import { getSampleArtwork } from '../../models/sample-artworks';
 
 interface ArtworkDetailState {
   artwork?: ArtworkData;
@@ -20,6 +20,11 @@ export class ArtworkDetailComponent {
       const id = Number(params.get('id'));
       if (!Number.isSafeInteger(id) || id < 1) {
         return of<ArtworkDetailState>({ message: 'Artwork not found.' });
+      }
+      // the three sample paintings are stored in the app, so they work without the museum's API
+      const sample = getSampleArtwork(id);
+      if (sample) {
+        return of<ArtworkDetailState>({ artwork: sample });
       }
 
       return this.artic.getArtwork(id).pipe(

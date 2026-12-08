@@ -1,6 +1,7 @@
 // Three public-domain paintings from the Art Institute of Chicago.
 // They are stored in the app so first-time visitors can try the 3D gallery
 // without searching first. 
+import { ArtworkData } from './artwork-data';
 export const SAMPLE_ARTWORKS = [
   {
     id: 16568,
@@ -42,3 +43,16 @@ export const SAMPLE_ARTWORKS = [
     curatorNote: 'Van Gogh liked this room so much that he painted it three times. This is the second version.'
   }
 ];
+
+
+// returns the built-in copy of a sample painting, or undefined if the id is not one of them
+export function getSampleArtwork(id: number): ArtworkData | undefined {
+  for (let i = 0; i < SAMPLE_ARTWORKS.length; i++) {
+    if (SAMPLE_ARTWORKS[i].id === id) {
+      const artwork = new ArtworkData(SAMPLE_ARTWORKS[i]);
+      artwork.imageUrl = SAMPLE_ARTWORKS[i].localImage;
+      return artwork;
+    }
+  }
+  return undefined;
+}

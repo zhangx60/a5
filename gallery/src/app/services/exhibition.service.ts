@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ArtworkData } from '../models/artwork-data';
-import { SAMPLE_ARTWORKS } from '../models/sample-artworks';
+import { SAMPLE_ARTWORKS, getSampleArtwork } from '../models/sample-artworks';
 
 export interface ExhibitionArtwork extends ArtworkData {
   curatorNote?: string;
@@ -28,6 +28,13 @@ export class ExhibitionService {
         }
         if (Array.isArray(data.artworks)) {
           this.artworks = data.artworks;
+          // older saves of the sample exhibition still point at the museum's images
+          for (let i = 0; i < this.artworks.length; i++) {
+            const sample = getSampleArtwork(this.artworks[i].id);
+            if (sample) {
+              this.artworks[i].imageUrl = sample.imageUrl;
+            }
+          }
         }
       }
     } catch (error) {
@@ -43,7 +50,12 @@ export class ExhibitionService {
       title: this.title,
       artworks: this.artworks
     };
-    localStorage.setItem(this.storageKey, JSON.stringify(data));
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(data));
+    } catch (error) {
+      // storage is full or blocked: keep working, the exhibition just won't survive a refresh
+      console.warn('Could not save the exhibition.', error);
+    }
   }
 
   has(id: number): boolean {
