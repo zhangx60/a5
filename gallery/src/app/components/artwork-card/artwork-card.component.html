@@ -7,9 +7,13 @@
     <p>{{ artwork.artist }}</p>
     <p class="date">{{ artwork.date }}</p>
 
-    <button type="button" class="add" *ngIf="!exhibition.has(artwork.id)"
-            (click)="exhibition.add(artwork)">+ Add to exhibition</button>
-    <button type="button" class="remove" *ngIf="exhibition.has(artwork.id)"
-            (click)="exhibition.remove(artwork.id)">✓ In exhibition · Remove</button>
+    <!-- one button that changes its text, so keyboard focus stays on it after a click -->
+    <button type="button"
+            [class.add]="!exhibition.has(artwork.id)"
+            [class.remove]="exhibition.has(artwork.id)"
+            [attr.aria-pressed]="exhibition.has(artwork.id)"
+            (click)="toggleInExhibition()">
+      {{ exhibition.has(artwork.id) ? '✓ In exhibition · Remove' : '+ Add to exhibition' }}
+    </button>
   </div>
 </article>

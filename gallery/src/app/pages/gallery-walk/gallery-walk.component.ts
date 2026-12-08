@@ -95,14 +95,6 @@ export class GalleryWalkComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.buildHallway();
-    this.lastTime
-    const count = this.exhibition.artworks.length;
-    const needed = this.START + count * this.GAP + 500;
-    const segmentCount = Math.ceil(needed / this.SEGMENT);
-    for (let k = -1; k < segmentCount; k++) {
-      this.segments.push(-(k + 0.5) * this.SEGMENT);
-    }
-    this.hallLength = segmentCount * this.SEGMENT;
 
     this.lastTime = performance.now();
     this.frameId = requestAnimationFrame((time) => this.tick(time));

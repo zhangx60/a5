@@ -19,11 +19,22 @@ export class ExhibitionService {
   }
 
   load() {
-    const saved = localStorage.getItem(this.storageKey);
-    if (saved) {
-      const data = JSON.parse(saved);
-      this.title = data.title;
-      this.artworks = data.artworks;
+    try {
+      const saved = localStorage.getItem(this.storageKey);
+      if (saved) {
+        const data = JSON.parse(saved);
+        if (typeof data.title === 'string') {
+          this.title = data.title;
+        }
+        if (Array.isArray(data.artworks)) {
+          this.artworks = data.artworks;
+        }
+      }
+    } catch (error) {
+      // the saved data is broken (or storage is blocked): start with an empty exhibition
+      console.warn('Could not read the saved exhibition, starting empty.', error);
+      this.title = 'My Exhibition';
+      this.artworks = [];
     }
   }
 
@@ -78,6 +89,7 @@ export class ExhibitionService {
     for (let i = 0; i < SAMPLE_ARTWORKS.length; i++) {
       const artwork: ExhibitionArtwork = new ArtworkData(SAMPLE_ARTWORKS[i]);
       artwork.curatorNote = SAMPLE_ARTWORKS[i].curatorNote;
+      artwork.imageUrl = SAMPLE_ARTWORKS[i].localImage;
       artworks.push(artwork);
     }
     this.title = 'Sample: Light and Leisure';

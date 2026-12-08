@@ -11,4 +11,12 @@ export class ArtworkCardComponent {
   @Input() artwork!: ArtworkData;
 
   constructor(public exhibition: ExhibitionService) { }
+
+  toggleInExhibition() {
+    if (this.exhibition.has(this.artwork.id)) {
+      this.exhibition.remove(this.artwork.id);
+    } else {
+      this.exhibition.add(this.artwork);
+    }
+  }
 }

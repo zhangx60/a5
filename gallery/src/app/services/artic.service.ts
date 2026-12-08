@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom, map, timeout } from 'rxjs';
 import { ArtworkData } from '../models/artwork-data';
 
 export interface ArtworkFilters {
@@ -17,13 +17,15 @@ export interface ArtworkFilters {
 export class ArticService {
   baseUrl: string = 'https://api.artic.edu/api/v1';
   fields: string = 'id,title,artist_title,date_display,image_id,thumbnail';
+  // give up if the museum has not answered after 10 seconds
+  timeoutMs: number = 10000;
 
   constructor(private http: HttpClient) { }
 
   getArtwork(id: number) {
     return this.http.get<{ data: object }>(this.baseUrl + '/artworks/' + id, {
       params: { fields: this.fields + ',medium_display' }
-    }).pipe(map(response => new ArtworkData(response.data)));
+      }).pipe(timeout(this.timeoutMs), map(response => new ArtworkData(response.data)));
   }
 
   async searchArtworks(keyword: string, filters?: ArtworkFilters): Promise<ArtworkData[]> {
@@ -74,7 +76,7 @@ export class ArticService {
     const response = await firstValueFrom(this.http.get<{ data: { image_id?: string }[] }>(
       this.baseUrl + '/artworks/search',
       { params }
-    ));
+    ).pipe(timeout(this.timeoutMs)));
 
     return response.data
       .filter(item => item.image_id)
